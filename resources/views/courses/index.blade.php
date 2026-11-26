@@ -25,8 +25,6 @@
         padding: 35px 0 60px;
     }
 
-    /* HERO BANNER */
-
     .course-banner {
         position: relative;
         overflow: hidden;
@@ -95,8 +93,6 @@
         z-index: 2;
     }
 
-    /* STATISTICS */
-
     .course-stat {
         background: white;
         border: 1px solid #e8edf3;
@@ -163,8 +159,6 @@
         color: #8995a6;
     }
 
-    /* MAIN PANEL */
-
     .course-panel {
         background: white;
         border: 1px solid #e8edf3;
@@ -183,8 +177,6 @@
         color: #8995a6;
         font-size: 13px;
     }
-
-    /* BUTTONS */
 
     .btn-add-course {
         display: inline-flex;
@@ -243,8 +235,6 @@
         filter: brightness(.96);
     }
 
-    /* TABLE */
-
     .course-table {
         min-width: 800px;
         border-collapse: separate;
@@ -301,8 +291,6 @@
         font-weight: 800;
         white-space: nowrap;
     }
-
-    /* STATUS */
 
     .status-badge {
         display: inline-block;
@@ -363,8 +351,8 @@
     {{-- HERO BANNER --}}
     <div class="course-banner mb-4">
         <div class="row align-items-center">
-            <div class="col-md-8 banner-content">
 
+            <div class="col-md-8 banner-content">
                 <span class="banner-label">
                     KURSUSKU | LEARNING MANAGEMENT SYSTEM
                 </span>
@@ -376,7 +364,6 @@
                     memantau, dan mengembangkan berbagai program
                     pembelajaran secara profesional.
                 </p>
-
             </div>
 
             <div class="col-md-4 text-md-end text-center">
@@ -386,6 +373,7 @@
                     class="banner-image"
                 >
             </div>
+
         </div>
     </div>
 
@@ -397,7 +385,7 @@
                 <div class="stat-icon icon-total">▦</div>
                 <div class="stat-label">TOTAL KURSUS</div>
                 <div class="stat-number">
-                    {{ $courses->count() }}
+                    {{ $courses->total() }}
                 </div>
                 <small>Seluruh program kursus</small>
             </div>
@@ -408,7 +396,7 @@
                 <div class="stat-icon icon-open">✓</div>
                 <div class="stat-label">KURSUS OPEN</div>
                 <div class="stat-number">
-                    {{ $courses->where('status', 'open')->count() }}
+                    {{ \App\Models\Course::where('status', 'open')->count() }}
                 </div>
                 <small>Kursus terbuka</small>
             </div>
@@ -419,7 +407,7 @@
                 <div class="stat-icon icon-draft">✎</div>
                 <div class="stat-label">KURSUS DRAFT</div>
                 <div class="stat-number">
-                    {{ $courses->where('status', 'draft')->count() }}
+                    {{ \App\Models\Course::where('status', 'draft')->count() }}
                 </div>
                 <small>Kursus dalam persiapan</small>
             </div>
@@ -430,7 +418,7 @@
                 <div class="stat-icon icon-closed">×</div>
                 <div class="stat-label">KURSUS CLOSED</div>
                 <div class="stat-number">
-                    {{ $courses->where('status', 'closed')->count() }}
+                    {{ \App\Models\Course::where('status', 'closed')->count() }}
                 </div>
                 <small>Kursus ditutup</small>
             </div>
@@ -461,105 +449,117 @@
 
         </div>
 
-        @if ($courses->isEmpty())
+        {{-- FORM SEARCH DAN FILTER --}}
+        <form method="GET" action="{{ route('courses.index') }}"
+              class="row g-2 mb-4" id="course-search-form">
 
-            <div class="alert alert-info rounded-3">
-                Belum ada data kursus. Silakan tambahkan kursus baru.
+            <div class="col-md-6">
+                <input type="search"
+                       name="q"
+                       id="live-search"
+                       value="{{ $search }}"
+                       class="form-control"
+                       placeholder="Cari kode atau nama kursus">
             </div>
 
-        @else
+            <div class="col-md-3">
+                <select name="status"
+                        id="status-filter"
+                        class="form-select">
+                    <option value="">Semua status</option>
+                    <option value="open" @selected($status === 'open')>Open</option>
+                    <option value="closed" @selected($status === 'closed')>Closed</option>
+                    <option value="draft" @selected($status === 'draft')>Draft</option>
+                </select>
+            </div>
 
-        <div class="table-responsive">
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    Cari
+                </button>
 
-            <table class="table course-table mb-0">
+                <a href="{{ route('courses.index') }}"
+                   class="btn btn-outline-secondary">
+                    Reset
+                </a>
+            </div>
 
-                <thead>
-                    <tr>
-                        <th>KODE</th>
-                        <th>NAMA KURSUS</th>
-                        <th>BIAYA</th>
-                        <th>KUOTA</th>
-                        <th>TANGGAL MULAI</th>
-                        <th>STATUS</th>
-                        <th>AKSI</th>
-                    </tr>
-                </thead>
+        </form>
 
-                <tbody>
-
-                    @foreach ($courses as $course)
-
-                    <tr>
-
-                        <td class="course-code">
-                            {{ $course->code }}
-                        </td>
-
-                        <td class="course-name">
-                            {{ $course->name }}
-                        </td>
-
-                        <td class="course-fee">
-                            Rp {{ number_format($course->fee, 0, ',', '.') }}
-                        </td>
-
-                        <td>{{ $course->quota }}</td>
-
-                        <td>
-                            {{ $course->start_date->format('d-m-Y') }}
-                        </td>
-
-                        <td>
-                            <span class="status-badge status-{{ $course->status }}">
-                                {{ ucfirst($course->status) }}
-                            </span>
-                        </td>
-
-                        <td>
-                            <div class="d-flex gap-2 flex-wrap">
-
-                                <a href="{{ route('courses.show', $course) }}"
-                                   class="action-btn btn-detail">
-                                    Detail
-                                </a>
-
-                                <a href="{{ route('courses.edit', $course) }}"
-                                   class="action-btn btn-edit">
-                                    Edit
-                                </a>
-
-                                <form method="POST"
-                                      action="{{ route('courses.destroy', $course) }}"
-                                      onsubmit="return confirm('Apakah kamu yakin ingin menghapus kursus ini?')">
-
-                                    @csrf
-                                    @method('DELETE')
-
-                                    <button type="submit"
-                                            class="action-btn btn-delete">
-                                        Hapus
-                                    </button>
-
-                                </form>
-
-                            </div>
-                        </td>
-
-                    </tr>
-
-                    @endforeach
-
-                </tbody>
-
-            </table>
-
-        </div>
-
-        @endif
+        {{-- HASIL KURSUS --}}
+        @include('courses._results')
 
     </div>
 
 </div>
 </div>
 
+@push('scripts')
+<script>
+$(document).ready(function () {
+
+    let searchTimer;
+
+    // Fungsi mengambil hasil kursus melalui AJAX
+    function loadCourses(url = null) {
+        let form = $('#course-search-form');
+
+        let requestUrl = url || form.attr('action');
+
+        let params = form.serialize();
+
+        if (url) {
+            requestUrl = url;
+        } else {
+            params += '&partial=1';
+        }
+
+        $.ajax({
+            url: requestUrl,
+            type: 'GET',
+            data: url ? {} : params,
+            success: function (html) {
+                $('#course-results').replaceWith(html);
+            },
+            error: function () {
+                alert('Gagal memuat data kursus. Silakan coba lagi.');
+            }
+        });
+    }
+
+    // Live Search dengan jeda 300 milidetik
+    $('#live-search').on('input', function () {
+        clearTimeout(searchTimer);
+
+        searchTimer = setTimeout(function () {
+            loadCourses();
+        }, 300);
+    });
+
+    // Filter status
+    $('#status-filter').on('change', function () {
+        loadCourses();
+    });
+
+    // Mencegah form melakukan reload halaman
+    $('#course-search-form').on('submit', function (e) {
+        e.preventDefault();
+        clearTimeout(searchTimer);
+        loadCourses();
+    });
+
+    // AJAX pagination
+    $(document).on('click', '#course-results .pagination a', function (e) {
+        e.preventDefault();
+
+        let url = $(this).attr('href');
+
+        if (url) {
+            loadCourses(url);
+        }
+    });
+
+});
+</script>
+@endpush
 @endsection

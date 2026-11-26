@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\Request;
 use App\Http\Requests\StoreCourseRequest;
 use App\Http\Requests\UpdateCourseRequest;
 use App\Models\Course;
@@ -9,11 +10,39 @@ use App\Models\Course;
 class CourseController extends Controller
 {
     // Menampilkan daftar kursus
-    public function index()
+    public function index(Request $request)
     {
-        $courses = Course::latest()->get();
+        $search = trim((string) $request->query('q'));
+        $status = trim((string) $request->query('status'));
 
-        return view('courses.index', compact('courses'));
+        $allowedStatuses = ['open', 'closed', 'draft'];
+
+        $courses = Course::query()
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('code', 'like', "%{$search}%")
+                      ->orWhere('name', 'like', "%{$search}%");
+                });
+            })
+            ->when(in_array($status, $allowedStatuses, true),
+                function ($query) use ($status) {
+                    $query->where('status', $status);
+                })
+            ->orderBy('name')
+            ->paginate(10)
+            ->withQueryString();
+
+        // Jika permintaan AJAX, tampilkan hasil kursus saja
+        if ($request->boolean('partial')) {
+            return view('courses._results', compact('courses'));
+        }
+
+        // Tampilkan halaman lengkap
+        return view('courses.index', compact(
+            'courses',
+            'search',
+            'status'
+        ));
     }
 
     // Menampilkan halaman tambah kursus
