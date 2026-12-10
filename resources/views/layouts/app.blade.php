@@ -14,14 +14,18 @@
 
     @include('partials.navbar')
 
-    <main class="container py-4">
+    <main class="container-fluid py-4 px-0">
+
         @if (session('success'))
-            <div class="alert alert-success">
-                {{ session('success') }}
+            <div class="container-fluid px-4">
+                <div class="alert alert-success">
+                    {{ session('success') }}
+                </div>
             </div>
         @endif
 
         @yield('content')
+
     </main>
 
     {{-- Memuat jQuery untuk fitur AJAX --}}

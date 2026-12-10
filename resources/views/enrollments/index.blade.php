@@ -111,7 +111,7 @@
         width: 100%;
         border-collapse: collapse;
         margin: 0;
-        min-width: 650px;
+        min-width: 1000px;
     }
 
     .report-table thead th {
@@ -161,6 +161,29 @@
         color: #738278 !important;
     }
 
+    .report-photo {
+        width: 55px;
+        height: 55px;
+        border-radius: 12px;
+        object-fit: cover;
+        border: 2px solid #e2eee6;
+        box-shadow: 0 3px 10px rgba(0,0,0,.08);
+        display: block;
+    }
+
+    .report-photo-empty {
+        width: 55px;
+        height: 55px;
+        border-radius: 12px;
+        background: #eaf3ed;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #648271;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
     .report-status {
         display: inline-block;
         padding: 6px 12px;
@@ -170,6 +193,47 @@
         font-size: 11px;
         font-weight: 800;
         text-transform: capitalize;
+    }
+
+    /* TOMBOL AKSI */
+    .action-buttons {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-edit-enrollment {
+        display: inline-block;
+        padding: 8px 13px;
+        border-radius: 8px;
+        background: #e7f0ff;
+        color: #245caa;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 700;
+        transition: .2s ease;
+    }
+
+    .btn-edit-enrollment:hover {
+        background: #d5e5ff;
+        color: #174a91;
+    }
+
+    .btn-delete-enrollment {
+        border: none;
+        padding: 8px 13px;
+        border-radius: 8px;
+        background: #fff0f0;
+        color: #c03939;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: .2s ease;
+    }
+
+    .btn-delete-enrollment:hover {
+        background: #ffe0e0;
+        color: #a51f1f;
     }
 
     .report-empty {
@@ -233,26 +297,45 @@
                     <p>Daftar peserta yang terhubung dengan program kursus.</p>
                 </div>
 
-                <a href="{{ route('enrollments.create') }}"
-                   class="report-add-btn">
-                    + Tambah Enrollment
-                </a>
+               <a href="{{ route('enrollment.visitor') }}"
+   class="report-add-btn">
+    Tambah Pendaftar
+</a>
             </div>
 
             <div class="report-table-wrap">
                 <table class="report-table">
+
                     <thead>
                         <tr>
+                            <th>FOTO</th>
                             <th>PARTICIPANT</th>
                             <th>COURSE</th>
                             <th>START DATE</th>
                             <th>STATUS</th>
+                            <th>AKSI</th>
                         </tr>
                     </thead>
 
                     <tbody>
                         @forelse ($enrollments as $enrollment)
+
                             <tr>
+
+                                <td>
+                                    @if ($enrollment->participant->photo)
+                                        <img
+                                            src="{{ asset('storage/' . $enrollment->participant->photo) }}"
+                                            alt="Foto {{ $enrollment->participant->name }}"
+                                            class="report-photo"
+                                        >
+                                    @else
+                                        <div class="report-photo-empty">
+                                            No Photo
+                                        </div>
+                                    @endif
+                                </td>
+
                                 <td class="report-participant">
                                     {{ $enrollment->participant->name }}
                                 </td>
@@ -262,7 +345,9 @@
                                 </td>
 
                                 <td class="report-date">
-                                    {{ \Carbon\Carbon::parse($enrollment->course->start_date)->format('d M Y') }}
+                                    {{ $enrollment->course->start_date
+                                        ? \Carbon\Carbon::parse($enrollment->course->start_date)->format('d M Y')
+                                        : '-' }}
                                 </td>
 
                                 <td>
@@ -270,15 +355,46 @@
                                         {{ $enrollment->status }}
                                     </span>
                                 </td>
+
+                                <td>
+                                    <div class="action-buttons">
+
+                                        <a href="{{ route('enrollments.edit', $enrollment->id) }}"
+                                           class="btn-edit-enrollment">
+                                            Edit
+                                        </a>
+
+                                        <form
+                                            action="{{ route('enrollments.destroy', $enrollment->id) }}"
+                                            method="POST"
+                                            onsubmit="return confirm('Yakin ingin menghapus data enrollment ini?')">
+
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button type="submit"
+                                                    class="btn-delete-enrollment">
+                                                Hapus
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+                                </td>
+
                             </tr>
+
                         @empty
+
                             <tr>
-                                <td colspan="4" class="report-empty">
+                                <td colspan="6" class="report-empty">
                                     Belum ada data enrollment.
                                 </td>
                             </tr>
+
                         @endforelse
                     </tbody>
+
                 </table>
             </div>
 

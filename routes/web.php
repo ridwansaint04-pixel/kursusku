@@ -1,58 +1,96 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Illuminate\Http\Request;
+use App\Models\Course;
+
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\EnrollmentController;
+use App\Http\Controllers\ParticipantController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AuditLogController;
 
-Route::get('/', [HomeController::class, 'index'])
-    ->name('home');
+// ==========================================
+// HALAMAN PUBLIK
+// ==========================================
 
-Route::resource('courses', CourseController::class);
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
-Route::get('/pendaftaran', function () {
-    $courses = [
-        1 => ['name' => 'Web Dasar'],
-        2 => ['name' => 'PHP Dasar'],
-        3 => ['name' => 'Laravel Dasar'],
-    ];
+Route::get('/pendaftaran', [EnrollmentController::class, 'createVisitor'])
+    ->name('enrollment.visitor');
 
-    return view('enrollments.create', compact('courses'));
-})->name('pendaftaran.create');
+Route::post('/pendaftaran', [EnrollmentController::class, 'registerVisitor'])
+    ->name('enrollment.register');
 
-Route::post('/pendaftaran/preview', function (Request $request) {
-    $data = $request->validate([
-        'name' => ['required', 'string', 'min:3', 'max:100'],
-        'email' => ['required', 'email'],
-        'course_id' => ['required', 'integer'],
-    ]);
+// ==========================================
+// LOGIN DAN LUPA PASSWORD
+// ==========================================
 
-    return back()
-        ->with('success', 'Form lolos validasi. Database akan ditambahkan pada pertemuan berikutnya.')
-        ->withInput();
-})->name('enrollments.preview');
+Route::middleware('guest')->group(function () {
 
-Route::get('/courses/{course}/availability', function (int $course) {
-    $availability = [
-        1 => [
-            'course' => 'Web Dasar',
-            'remaining' => 12,
-        ],
-        2 => [
-            'course' => 'PHP Dasar',
-            'remaining' => 8,
-        ],
-        3 => [
-            'course' => 'Laravel Dasar',
-            'remaining' => 4,
-        ],
-    ];
+    Route::get('/login', [AuthController::class, 'login'])
+        ->name('login');
 
-    abort_unless(isset($availability[$course]), 404);
+    Route::post('/login', [AuthController::class, 'authenticate'])
+        ->name('login.process');
 
-    return response()->json($availability[$course]);
-})->name('courses.availability');
+    Route::get('/forgot-password', function () {
+        return view('auth.forgot-password');
+    })->name('password.request');
 
-Route::resource('enrollments', EnrollmentController::class)
-    ->only(['index', 'create', 'store']);
+    Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])
+        ->name('password.email');
+
+});
+
+// ==========================================
+// LOGOUT
+// ==========================================
+
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('auth')
+    ->name('logout');
+
+// ==========================================
+// HALAMAN SETELAH LOGIN
+// ==========================================
+
+Route::middleware(['auth', 'role:admin,operator'])->group(function () {
+
+    Route::get('/dashboard', function () {
+        $totalCourses = \App\Models\Course::count();
+        $totalParticipants = \App\Models\Participant::count();
+        $totalEnrollments = \App\Models\Enrollment::count();
+        $openCourses = \App\Models\Course::where('status', 'open')->count();
+
+        $courses = \App\Models\Course::withCount('enrollments')->get();
+
+        $enrollmentTrend = \App\Models\Enrollment::selectRaw(
+            'MONTH(created_at) as month, COUNT(*) as total'
+        )
+            ->whereYear('created_at', date('Y'))
+            ->groupBy('month')
+            ->orderBy('month')
+            ->get();
+
+        return view('dashboard', compact(
+            'totalCourses',
+            'totalParticipants',
+            'totalEnrollments',
+            'openCourses',
+            'courses',
+            'enrollmentTrend'
+        ));
+    })->name('dashboard');
+
+    Route::resource('courses', CourseController::class);
+
+    Route::resource('participants', ParticipantController::class)
+        ->except(['show']);
+
+    Route::resource('enrollments', EnrollmentController::class)
+        ->except(['show', 'create']);
+
+    Route::get('/audit-logs', [AuditLogController::class, 'index'])
+        ->name('audit-logs.index');
+});

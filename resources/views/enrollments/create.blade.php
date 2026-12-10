@@ -195,6 +195,7 @@
             <p class="enroll-subtitle">
                 Mulai perjalanan belajar dan tingkatkan keterampilanmu.
                 Isi data dengan benar dan pilih program kursus yang ingin kamu ikuti.
+            </p>
         </div>
 
         <div class="enroll-card">
@@ -206,7 +207,16 @@
 
             <div class="enroll-card-body">
 
-                <form method="POST" action="{{ route('enrollments.preview') }}">
+                @if (session('success'))
+                    <div class="alert alert-success rounded-4">
+                        {{ session('success') }}
+                    </div>
+                @endif
+
+                <form method="POST"
+                      action="{{ route('enrollment.register') }}"
+                      enctype="multipart/form-data">
+
                     @csrf
 
                     <div class="enroll-field">
@@ -238,6 +248,19 @@
                     </div>
 
                     <div class="enroll-field">
+                        <label for="phone" class="enroll-label">
+                            Nomor Telepon
+                        </label>
+
+                        <input type="tel"
+                               id="phone"
+                               name="phone"
+                               value="{{ old('phone') }}"
+                               class="form-control enroll-input"
+                               placeholder="Masukkan nomor telepon">
+                    </div>
+
+                    <div class="enroll-field">
                         <label for="course_id" class="enroll-label">
                             Program Kursus
                         </label>
@@ -246,18 +269,36 @@
                                 name="course_id"
                                 class="form-select enroll-select"
                                 required>
+
                             <option value="">-- Pilih program kursus --</option>
 
-                            @foreach ($courses as $id => $course)
-                                <option value="{{ $id }}"
-                                    @selected(old('course_id') == $id)>
-                                    {{ $course['name'] }}
-                                </option>
+                           @foreach ($courses as $course)
+                           <option value="{{ $course->id }}"
+                          @selected(old('course_id') == $course->id)>
+                          {{ $course->name }}
+                         </option>
                             @endforeach
+
                         </select>
 
                         <div class="enroll-hint">
                             Pilih program yang sesuai dengan minat belajarmu.
+                        </div>
+                    </div>
+
+                    <div class="enroll-field">
+                        <label for="photo" class="enroll-label">
+                            Foto Peserta
+                        </label>
+
+                        <input type="file"
+                               id="photo"
+                               name="photo"
+                               class="form-control enroll-input"
+                               accept=".jpg,.jpeg,.png,.webp">
+
+                        <div class="enroll-hint">
+                            Format JPG, JPEG, PNG, atau WEBP. Maksimal 2 MB.
                         </div>
                     </div>
 

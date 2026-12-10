@@ -19,16 +19,13 @@
         margin: auto;
     }
 
-    /* BANNER */
     .edit-banner {
         position: relative;
         overflow: hidden;
         padding: 38px;
         border-radius: 24px;
         color: white;
-        background: linear-gradient(
-            120deg, #10172f, #252c55, #493b75
-        );
+        background: linear-gradient(120deg, #10172f, #252c55, #493b75);
         box-shadow: 0 18px 40px rgba(22,30,65,.20);
         margin-bottom: 30px;
     }
@@ -83,7 +80,6 @@
         z-index: 1;
     }
 
-    /* FORM PANEL */
     .edit-panel {
         background: #fff;
         border: 1px solid #e7e9f3;
@@ -110,7 +106,6 @@
         margin: 25px 0;
     }
 
-    /* FORM INPUT */
     .edit-page .form-label {
         color: #35405f;
         font-size: 14px;
@@ -158,7 +153,89 @@
         margin-bottom: 18px;
     }
 
-    /* BUTTON */
+    .current-course-image {
+        width: 220px;
+        max-width: 100%;
+        height: 145px;
+        object-fit: cover;
+        border-radius: 14px;
+        border: 1px solid #e0e4ef;
+        display: block;
+        margin-bottom: 12px;
+    }
+
+    .current-course-icon {
+        width: 100px;
+        height: 100px;
+        object-fit: contain;
+        border-radius: 14px;
+        border: 1px solid #e0e4ef;
+        background: #fafbff;
+        padding: 10px;
+        display: block;
+        margin-bottom: 12px;
+    }
+
+    .no-course-image {
+        width: 220px;
+        max-width: 100%;
+        height: 145px;
+        border-radius: 14px;
+        background: #f0f1f7;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #858da4;
+        font-size: 14px;
+        margin-bottom: 12px;
+    }
+
+    .media-preview {
+        display: none;
+        max-width: 220px;
+        width: 100%;
+        height: 145px;
+        object-fit: cover;
+        border-radius: 14px;
+        border: 1px solid #e0e4ef;
+        margin-top: 14px;
+    }
+
+    .icon-preview {
+        display: none;
+        width: 100px;
+        height: 100px;
+        object-fit: contain;
+        border-radius: 14px;
+        border: 1px solid #e0e4ef;
+        padding: 8px;
+        margin-top: 14px;
+    }
+
+    .video-preview {
+        display: none;
+        width: 100%;
+        max-width: 400px;
+        margin-top: 14px;
+        border-radius: 12px;
+        background: #111;
+    }
+
+    .media-help {
+        display: block;
+        color: #858da4;
+        font-size: 12px;
+        margin-top: 8px;
+    }
+
+    .file-name {
+        display: block;
+        color: #087f70;
+        font-size: 12px;
+        margin-top: 8px;
+        overflow-wrap: anywhere;
+    }
+
     .edit-actions {
         display: flex;
         flex-wrap: wrap;
@@ -227,7 +304,6 @@
 <div class="edit-page">
     <div class="container edit-wrapper">
 
-        {{-- BANNER --}}
         <div class="edit-banner">
             <div class="row align-items-center">
                 <div class="col-md-9">
@@ -244,20 +320,15 @@
                 </div>
 
                 <div class="col-md-3">
-                    <div class="edit-banner-icon">
-                        ✎
-                    </div>
+                    <div class="edit-banner-icon">✎</div>
                 </div>
             </div>
         </div>
 
-        {{-- FORM PANEL --}}
         <div class="edit-panel">
 
             <div>
-                <h2 class="edit-heading">
-                    Formulir Edit Kursus
-                </h2>
+                <h2 class="edit-heading">Formulir Edit Kursus</h2>
 
                 <p class="edit-description mb-0">
                     Silakan perbarui informasi kursus di bawah ini.
@@ -269,8 +340,20 @@
 
             <hr class="edit-divider">
 
+            @if ($errors->any())
+                <div class="alert alert-danger rounded-3">
+                    <strong>Periksa kembali data yang dimasukkan:</strong>
+                    <ul class="mb-0 mt-2">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
             <form action="{{ route('courses.update', $course) }}"
-                  method="POST">
+                  method="POST"
+                  enctype="multipart/form-data">
 
                 @csrf
                 @method('PUT')
@@ -287,15 +370,11 @@
                             Kode Kursus <span class="required-mark">*</span>
                         </label>
 
-                        <input
-                            type="text"
-                            id="code"
-                            name="code"
+                        <input type="text" id="code" name="code"
                             maxlength="20"
                             class="form-control @error('code') is-invalid @enderror"
                             value="{{ old('code', $course->code) }}"
-                            required
-                        >
+                            required>
 
                         @error('code')
                             <div class="invalid-feedback">{{ $message }}</div>
@@ -307,15 +386,11 @@
                             Nama Kursus <span class="required-mark">*</span>
                         </label>
 
-                        <input
-                            type="text"
-                            id="name"
-                            name="name"
+                        <input type="text" id="name" name="name"
                             maxlength="120"
                             class="form-control @error('name') is-invalid @enderror"
                             value="{{ old('name', $course->name) }}"
-                            required
-                        >
+                            required>
 
                         @error('name')
                             <div class="invalid-feedback">{{ $message }}</div>
@@ -327,13 +402,10 @@
                             Deskripsi Kursus
                         </label>
 
-                        <textarea
-                            id="description"
-                            name="description"
+                        <textarea id="description" name="description"
                             class="form-control @error('description') is-invalid @enderror"
                             rows="4"
-                            placeholder="Jelaskan materi atau tujuan kursus..."
-                        >{{ old('description', $course->description) }}</textarea>
+                            placeholder="Jelaskan materi atau tujuan kursus...">{{ old('description', $course->description) }}</textarea>
 
                         @error('description')
                             <div class="invalid-feedback">{{ $message }}</div>
@@ -344,9 +416,134 @@
 
                 <hr class="edit-divider">
 
+                {{-- MEDIA PEMBELAJARAN --}}
+                <div class="edit-section-title">
+                    02 — MEDIA PEMBELAJARAN
+                </div>
+
+                <div class="row g-4">
+
+                    {{-- COVER --}}
+                    <div class="col-md-6">
+                        <label class="form-label">Cover Kursus Saat Ini</label>
+
+                        @if ($course->image)
+                            <img
+                                src="{{ asset('storage/' . $course->image) }}"
+                                alt="Cover {{ $course->name }}"
+                                class="current-course-image"
+                                id="currentImage"
+                            >
+                        @else
+                            <div class="no-course-image" id="currentImage">
+                                Belum ada foto kursus
+                            </div>
+                        @endif
+
+                        <label for="image" class="form-label mt-2">
+                            Ganti Cover Kursus
+                        </label>
+
+                        <input type="file" id="image" name="image"
+                            class="form-control @error('image') is-invalid @enderror"
+                            accept=".jpg,.jpeg,.png,.webp,image/*">
+
+                        <small class="media-help">
+                            JPG, JPEG, PNG, WEBP. Maksimal 2 MB.
+                            Kosongkan jika tidak ingin mengganti.
+                        </small>
+
+                        <img id="imagePreview" class="media-preview" alt="Preview cover baru">
+                        <span id="imageName" class="file-name"></span>
+
+                        @error('image')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    {{-- IKON --}}
+                    <div class="col-md-6">
+                        <label class="form-label">Ikon Kursus Saat Ini</label>
+
+                        @if ($course->icon)
+                            <img
+                                src="{{ asset('storage/' . $course->icon) }}"
+                                alt="Ikon {{ $course->name }}"
+                                class="current-course-icon"
+                                id="currentIcon"
+                            >
+                        @else
+                            <div class="no-course-image" id="currentIcon">
+                                Belum ada ikon kursus
+                            </div>
+                        @endif
+
+                        <label for="icon" class="form-label mt-2">
+                            Ganti Ikon Kursus
+                        </label>
+
+                        <input type="file" id="icon" name="icon"
+                            class="form-control @error('icon') is-invalid @enderror"
+                            accept=".jpg,.jpeg,.png,.webp,image/*">
+
+                        <small class="media-help">
+                            JPG, JPEG, PNG, WEBP. Maksimal 2 MB.
+                            Kosongkan jika tidak ingin mengganti.
+                        </small>
+
+                        <img id="iconPreview" class="icon-preview" alt="Preview ikon baru">
+                        <span id="iconName" class="file-name"></span>
+
+                        @error('icon')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    {{-- VIDEO --}}
+                    <div class="col-12">
+                        <label class="form-label">Video Kursus Saat Ini</label>
+
+                        @if ($course->video)
+                            <video class="video-preview"
+                                   style="display:block"
+                                   controls>
+                                <source src="{{ asset('storage/' . $course->video) }}">
+                                Browser tidak mendukung pemutaran video.
+                            </video>
+                        @else
+                            <div class="no-course-image">
+                                Belum ada video kursus
+                            </div>
+                        @endif
+
+                        <label for="video" class="form-label mt-3">
+                            Ganti Video Kursus
+                        </label>
+
+                        <input type="file" id="video" name="video"
+                            class="form-control @error('video') is-invalid @enderror"
+                            accept=".mp4,.webm,.mov,video/mp4,video/webm,video/quicktime">
+
+                        <small class="media-help">
+                            MP4, WEBM, MOV. Maksimal 20 MB.
+                            Kosongkan jika tidak ingin mengganti video.
+                        </small>
+
+                        <video id="videoPreview" class="video-preview" controls></video>
+                        <span id="videoName" class="file-name"></span>
+
+                        @error('video')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                </div>
+
+                <hr class="edit-divider">
+
                 {{-- INFORMASI PENDAFTARAN --}}
                 <div class="edit-section-title">
-                    02 — INFORMASI PENDAFTARAN
+                    03 — INFORMASI PENDAFTARAN
                 </div>
 
                 <div class="row g-4">
@@ -357,15 +554,11 @@
                             <span class="required-mark">*</span>
                         </label>
 
-                        <input
-                            type="number"
-                            id="fee"
-                            name="fee"
+                        <input type="number" id="fee" name="fee"
                             min="0"
                             class="form-control @error('fee') is-invalid @enderror"
                             value="{{ old('fee', $course->fee) }}"
-                            required
-                        >
+                            required>
 
                         @error('fee')
                             <div class="invalid-feedback">{{ $message }}</div>
@@ -374,20 +567,14 @@
 
                     <div class="col-md-6">
                         <label for="quota" class="form-label">
-                            Kuota Peserta
-                            <span class="required-mark">*</span>
+                            Kuota Peserta <span class="required-mark">*</span>
                         </label>
 
-                        <input
-                            type="number"
-                            id="quota"
-                            name="quota"
-                            min="1"
-                            max="500"
+                        <input type="number" id="quota" name="quota"
+                            min="1" max="500"
                             class="form-control @error('quota') is-invalid @enderror"
                             value="{{ old('quota', $course->quota) }}"
-                            required
-                        >
+                            required>
 
                         @error('quota')
                             <div class="invalid-feedback">{{ $message }}</div>
@@ -396,18 +583,13 @@
 
                     <div class="col-md-6">
                         <label for="start_date" class="form-label">
-                            Tanggal Mulai
-                            <span class="required-mark">*</span>
+                            Tanggal Mulai <span class="required-mark">*</span>
                         </label>
 
-                        <input
-                            type="date"
-                            id="start_date"
-                            name="start_date"
+                        <input type="date" id="start_date" name="start_date"
                             class="form-control @error('start_date') is-invalid @enderror"
                             value="{{ old('start_date', $course->start_date ? \Carbon\Carbon::parse($course->start_date)->format('Y-m-d') : '') }}"
-                            required
-                        >
+                            required>
 
                         @error('start_date')
                             <div class="invalid-feedback">{{ $message }}</div>
@@ -416,16 +598,13 @@
 
                     <div class="col-md-6">
                         <label for="status" class="form-label">
-                            Status Kursus
-                            <span class="required-mark">*</span>
+                            Status Kursus <span class="required-mark">*</span>
                         </label>
 
-                        <select
-                            id="status"
-                            name="status"
+                        <select id="status" name="status"
                             class="form-select @error('status') is-invalid @enderror"
-                            required
-                        >
+                            required>
+
                             <option value="draft"
                                 {{ old('status', $course->status) == 'draft' ? 'selected' : '' }}>
                                 Draft
@@ -451,24 +630,72 @@
 
                 <hr class="edit-divider">
 
-                {{-- BUTTON --}}
                 <div class="edit-actions">
-
                     <button type="submit" class="btn-update">
                         ✓ Simpan Perubahan
                     </button>
 
-                    <a href="{{ route('courses.index') }}"
-                       class="btn-cancel">
+                    <a href="{{ route('courses.index') }}" class="btn-cancel">
                         ← Kembali
                     </a>
-
                 </div>
 
             </form>
-
         </div>
     </div>
 </div>
+
+<script>
+    function previewImage(inputId, previewId, nameId) {
+        const input = document.getElementById(inputId);
+        const preview = document.getElementById(previewId);
+        const name = document.getElementById(nameId);
+        let previewUrl = null;
+
+        input.addEventListener('change', function () {
+            const file = this.files[0];
+
+            if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+                previewUrl = null;
+            }
+
+            if (!file) {
+                preview.removeAttribute('src');
+                preview.style.display = 'none';
+                name.textContent = '';
+                return;
+            }
+
+            previewUrl = URL.createObjectURL(file);
+            preview.src = previewUrl;
+            preview.style.display = 'block';
+            name.textContent = 'File dipilih: ' + file.name;
+        });
+    }
+
+    previewImage('image', 'imagePreview', 'imageName');
+    previewImage('icon', 'iconPreview', 'iconName');
+
+    document.getElementById('video').addEventListener('change', function () {
+        const file = this.files[0];
+        const preview = document.getElementById('videoPreview');
+        const name = document.getElementById('videoName');
+
+        if (!file) {
+            preview.pause();
+            preview.removeAttribute('src');
+            preview.load();
+            preview.style.display = 'none';
+            name.textContent = '';
+            return;
+        }
+
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = 'block';
+        name.textContent = 'File dipilih: ' + file.name;
+        preview.load();
+    });
+</script>
 
 @endsection
